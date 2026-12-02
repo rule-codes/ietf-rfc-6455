@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_6455
+@testable import IETF_RFC_6455
 
 enum `IETF.RFC.6455 Tests` {}
 

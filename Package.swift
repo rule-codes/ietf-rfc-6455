@@ -12,8 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 6455", targets: ["RFC 6455"]),
-        .library(name: "RFC 6455 Standard Library Integration", targets: ["RFC 6455 Standard Library Integration"]),
+        .library(name: "IETF RFC 6455", targets: ["IETF RFC 6455"]),
+        .library(name: "IETF RFC 6455 Standard Library Integration", targets: ["IETF RFC 6455 Standard Library Integration"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -26,7 +26,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 6455",
+            name: "IETF RFC 6455",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
@@ -38,23 +38,23 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 6455 Standard Library Integration",
+            name: "IETF RFC 6455 Standard Library Integration",
             dependencies: [
-                .target(name: "RFC 6455"),
+                .target(name: "IETF RFC 6455"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
-            name: "RFC 6455 Tests",
+            name: "IETF RFC 6455 Tests",
             dependencies: [
-                .target(name: "RFC 6455")
+                .target(name: "IETF RFC 6455")
             ]
         ),
         .testTarget(
-            name: "RFC 6455 Standard Library Integration Tests",
+            name: "IETF RFC 6455 Standard Library Integration Tests",
             dependencies: [
-                .target(name: "RFC 6455"),
-                .target(name: "RFC 6455 Standard Library Integration"),
+                .target(name: "IETF RFC 6455"),
+                .target(name: "IETF RFC 6455 Standard Library Integration"),
             ]
         ),
     ],

@@ -1,5 +1,5 @@
 internal import Byte
-public import RFC_6455
+public import IETF_RFC_6455
 
 extension IETF.RFC.`6455`.Frame {
     /// Stdlib-interop forwarder: construction from `[UInt8]` payload.

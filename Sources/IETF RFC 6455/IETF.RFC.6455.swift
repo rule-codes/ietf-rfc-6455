@@ -34,14 +34,14 @@ public import IETF_RFC
 ///
 /// ```swift
 /// // Create a text frame
-/// let frame = try RFC_6455.Frame(
+/// let frame = try IETF_RFC_6455.Frame(
 ///     opcode: .text,
 ///     payload: Array("Hello, WebSocket!".utf8)
 /// )
 ///
 /// // Serialize with masking (client -> server)
-/// let key = RFC_6455.MaskingKey.random()
-/// var masked = try RFC_6455.Frame(
+/// let key = IETF_RFC_6455.MaskingKey.random()
+/// var masked = try IETF_RFC_6455.Frame(
 ///     opcode: .text,
 ///     mask: key,
 ///     payload: Array("Hello".utf8)

@@ -1,10 +1,10 @@
-import RFC_6455
-import RFC_6455_Standard_Library_Integration
+import IETF_RFC_6455
+import IETF_RFC_6455_Standard_Library_Integration
 import Testing
 
-enum `RFC_6455_Frame_UInt8 Tests` {}
+enum `IETF_RFC_6455_Frame_UInt8 Tests` {}
 
-extension `RFC_6455_Frame_UInt8 Tests` {
+extension `IETF_RFC_6455_Frame_UInt8 Tests` {
     @Suite
     struct `RFC 6455 Frame UInt8 forwarder` {
         @Test
