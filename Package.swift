@@ -23,6 +23,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Serializer"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/formatter", branch: "main", traits: ["Radix"]),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -35,6 +36,7 @@ let package = Package(
                 .product(name: "Formatter", package: "formatter"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
         .target(

@@ -1,4 +1,5 @@
 import Formatter
+public import Ordinal
 
 extension IETF.RFC.`6455` {
     /// 32-bit Masking Key
@@ -45,14 +46,26 @@ extension IETF.RFC.`6455` {
 }
 
 extension IETF.RFC.`6455`.MaskingKey {
-    /// Returns the key byte at the given index (0-3)
+    /// Returns the key byte that masks the payload byte at the given position
+    /// (RFC 6455 Section 5.3: `j = i MOD 4`)
+    public subscript(position: Ordinal) -> UInt8 {
+        byte(at: UInt64(position))
+    }
+
+    /// Returns the key byte at the given index, modulo 4
+    @available(*, deprecated, message: "Use the subscript that takes an Ordinal position.")
+    @_disfavoredOverload
     public subscript(index: Int) -> UInt8 {
-        switch index % 4 {
-        case 0: return bytes.0
-        case 1: return bytes.1
-        case 2: return bytes.2
-        case 3: return bytes.3
-        default: fatalError("Invalid index")
+        byte(at: UInt64(bitPattern: Int64(index)))
+    }
+
+    /// The key byte for an offset, modulo 4.
+    func byte(at offset: UInt64) -> UInt8 {
+        switch offset & 3 {
+        case 0: bytes.0
+        case 1: bytes.1
+        case 2: bytes.2
+        default: bytes.3
         }
     }
 
@@ -64,7 +77,7 @@ extension IETF.RFC.`6455`.MaskingKey {
     /// - Parameter data: The data to mask/unmask
     public func apply(to data: inout [UInt8]) {
         for i in data.indices {
-            data[i] ^= self[i]
+            data[i] ^= byte(at: UInt64(i))
         }
     }
 

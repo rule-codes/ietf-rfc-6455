@@ -90,3 +90,10 @@ extension IETF.RFC.`6455`.Opcode: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`6455`.Opcode {
+    /// The four opcode bits of a frame's first byte (RFC 6455 Section 5.2).
+    var bits: UInt8 {
+        rawValue
+    }
+}

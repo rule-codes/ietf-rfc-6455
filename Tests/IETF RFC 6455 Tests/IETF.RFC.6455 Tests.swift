@@ -113,11 +113,11 @@ extension `IETF.RFC.6455 Tests`.`RFC 6455 WebSocket Tests` {
         @Test
         func `Subscript access`() {
             let key = IETF.RFC.`6455`.MaskingKey(0xAA, 0xBB, 0xCC, 0xDD)
-            #expect(key[0] == 0xAA)
-            #expect(key[1] == 0xBB)
-            #expect(key[2] == 0xCC)
-            #expect(key[3] == 0xDD)
-            #expect(key[4] == 0xAA)  // Wraps around
+            #expect(key[0 as Ordinal] == 0xAA)
+            #expect(key[1 as Ordinal] == 0xBB)
+            #expect(key[2 as Ordinal] == 0xCC)
+            #expect(key[3 as Ordinal] == 0xDD)
+            #expect(key[4 as Ordinal] == 0xAA)  // Wraps around
         }
 
         @Test

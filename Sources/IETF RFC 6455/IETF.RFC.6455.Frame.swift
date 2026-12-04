@@ -117,7 +117,7 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         _ frame: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        var byte0: UInt8 = frame.opcode.rawValue
+        var byte0: UInt8 = frame.opcode.bits
         if frame.fin { byte0 |= 0x80 }
         if frame.rsv1 { byte0 |= 0x40 }
         if frame.rsv2 { byte0 |= 0x20 }
@@ -210,7 +210,7 @@ extension IETF.RFC.`6455`.Frame {
         mask: IETF.RFC.`6455`.MaskingKey? = nil
     ) throws(Error) -> Self {
         guard code.isValid else {
-            throw Error.invalidCloseCode(code.rawValue)
+            throw code.invalid
         }
         var payload: [Byte] = []
         IETF.RFC.`6455`.CloseCode.serialize(code, into: &payload)

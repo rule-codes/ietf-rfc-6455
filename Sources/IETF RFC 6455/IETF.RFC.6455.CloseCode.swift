@@ -170,6 +170,14 @@ extension IETF.RFC.`6455`.CloseCode {
         _ code: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: code.rawValue.bytes(endianness: .big))
+        let value = code.rawValue
+        buffer.append(contentsOf: value.bytes(endianness: .big))
+    }
+}
+
+extension IETF.RFC.`6455`.CloseCode {
+    /// The error for a close code a Close frame may not carry.
+    var invalid: IETF.RFC.`6455`.Frame.Error {
+        .invalidCloseCode(rawValue)
     }
 }
