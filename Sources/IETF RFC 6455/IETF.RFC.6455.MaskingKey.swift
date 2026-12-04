@@ -53,7 +53,7 @@ extension IETF.RFC.`6455`.MaskingKey {
     }
 
     /// Returns the key byte at the given index, modulo 4
-    @available(*, deprecated, message: "Use the subscript that takes an Ordinal position.")
+    @available(*, deprecated, message: "rewrite: [Ordinal(UInt(bitPattern: $0))]")
     @_disfavoredOverload
     public subscript(index: Int) -> UInt8 {
         byte(at: UInt64(bitPattern: Int64(index)))
