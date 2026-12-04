@@ -70,6 +70,7 @@ extension IETF.RFC.`6455`.Opcode {
         switch rawValue {
         case 0x3...0x7, 0xB...0xF:
             return true
+
         default:
             return false
         }

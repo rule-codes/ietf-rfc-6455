@@ -111,10 +111,13 @@ extension IETF.RFC.`6455`.CloseCode {
         switch rawValue {
         case 1005, 1006, 1015:
             return false
+
         case 0..<1000:
             return false
+
         case 5000...:
             return false
+
         default:
             return true
         }
