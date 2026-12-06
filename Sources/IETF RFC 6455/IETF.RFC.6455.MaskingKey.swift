@@ -52,13 +52,6 @@ extension IETF.RFC.`6455`.MaskingKey {
         byte(at: UInt64(position))
     }
 
-    /// Returns the key byte at the given index, modulo 4
-    @available(*, deprecated, message: "rewrite: [Ordinal(UInt(bitPattern: $0))]")
-    @_disfavoredOverload
-    public subscript(index: Int) -> UInt8 {
-        byte(at: UInt64(bitPattern: Int64(index)))
-    }
-
     /// The key byte for an offset, modulo 4.
     func byte(at offset: UInt64) -> UInt8 {
         switch offset & 3 {
