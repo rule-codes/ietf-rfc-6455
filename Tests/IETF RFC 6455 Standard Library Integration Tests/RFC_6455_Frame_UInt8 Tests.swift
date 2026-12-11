@@ -9,7 +9,7 @@ extension `IETF_RFC_6455_Frame_UInt8 Tests` {
     struct `RFC 6455 Frame UInt8 forwarder` {
         @Test
         func `init forwarder accepts [UInt8] payload`() throws {
-            let uint8Payload: [UInt8] = [0x48, 0x65, 0x6C, 0x6C, 0x6F]  // "Hello"
+            let uint8Payload: [UInt8] = [0x48, 0x65, 0x6C, 0x6C, 0x6F]
             let frame = try IETF.RFC.`6455`.Frame(opcode: .binary, payload: uint8Payload)
             #expect(frame.opcode == .binary)
             #expect(frame.payload.count == 5)

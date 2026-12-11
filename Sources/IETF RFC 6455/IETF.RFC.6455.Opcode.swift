@@ -1,19 +1,4 @@
 extension IETF.RFC.`6455` {
-    /// WebSocket Frame Opcode
-    ///
-    /// Defines the interpretation of the payload data.
-    ///
-    /// ## Data Frames
-    ///
-    /// - continuation (0x0): Continuation frame
-    /// - text (0x1): Text frame (UTF-8)
-    /// - binary (0x2): Binary frame
-    ///
-    /// ## Control Frames
-    ///
-    /// - close (0x8): Connection close
-    /// - ping (0x9): Ping
-    /// - pong (0xA): Pong
     public struct Opcode: RawRepresentable, Sendable, Hashable, Codable {
         public let rawValue: UInt8
 
@@ -21,7 +6,6 @@ extension IETF.RFC.`6455` {
             self.rawValue = rawValue & 0x0F
         }
 
-        /// Creates an Opcode WITHOUT validation
         init(__unchecked: Void, rawValue: UInt8) {
             self.rawValue = rawValue
         }
@@ -29,43 +13,26 @@ extension IETF.RFC.`6455` {
 }
 
 extension IETF.RFC.`6455`.Opcode {
-    /// Continuation frame (0x0)
-    ///
-    /// Continues a fragmented message.
     public static let continuation = Self(__unchecked: (), rawValue: 0x0)
 
-    /// Text frame (0x1)
-    ///
-    /// Payload is UTF-8 encoded text.
     public static let text = Self(__unchecked: (), rawValue: 0x1)
 
-    /// Binary frame (0x2)
-    ///
-    /// Payload is arbitrary binary data.
     public static let binary = Self(__unchecked: (), rawValue: 0x2)
 
-    /// Connection close (0x8)
     public static let close = Self(__unchecked: (), rawValue: 0x8)
 
-    /// Ping (0x9)
     public static let ping = Self(__unchecked: (), rawValue: 0x9)
 
-    /// Pong (0xA)
     public static let pong = Self(__unchecked: (), rawValue: 0xA)
 
-    /// Whether this is a control frame
-    ///
-    /// Control frames have opcodes 0x8 and higher.
     public var isControl: Bool {
         rawValue >= 0x8
     }
 
-    /// Whether this is a data frame
     public var isData: Bool {
         rawValue < 0x8
     }
 
-    /// Whether this opcode is reserved
     public var isReserved: Bool {
         switch rawValue {
         case 0x3...0x7, 0xB...0xF:
@@ -92,7 +59,6 @@ extension IETF.RFC.`6455`.Opcode: CustomStringConvertible {
 }
 
 extension IETF.RFC.`6455`.Opcode {
-    /// The four opcode bits of a frame's first byte (RFC 6455 Section 5.2).
     var bits: UInt8 {
         rawValue
     }

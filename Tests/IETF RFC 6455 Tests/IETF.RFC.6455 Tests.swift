@@ -117,15 +117,13 @@ extension `IETF.RFC.6455 Tests`.`RFC 6455 WebSocket Tests` {
             #expect(key[1 as Ordinal] == 0xBB)
             #expect(key[2 as Ordinal] == 0xCC)
             #expect(key[3 as Ordinal] == 0xDD)
-            #expect(key[4 as Ordinal] == 0xAA)  // Wraps around
+            #expect(key[4 as Ordinal] == 0xAA)
         }
 
         @Test
         func `Masking is reversible`() {
             let key = IETF.RFC.`6455`.MaskingKey(0x12, 0x34, 0x56, 0x78)
-            // MaskingKey.apply takes inout [UInt8] in separate file scope;
-            // test stays UInt8 at the apply call.
-            let original: [UInt8] = [0x48, 0x65, 0x6C, 0x6C, 0x6F]  // "Hello"
+            let original: [UInt8] = [0x48, 0x65, 0x6C, 0x6C, 0x6F]
 
             var data = original
             key.apply(to: &data)
@@ -168,10 +166,9 @@ extension `IETF.RFC.6455 Tests`.`RFC 6455 WebSocket Tests` {
             let frame = try IETF.RFC.`6455`.Frame.close(code: .normalClosure, reason: "bye")
 
             #expect(frame.opcode == .close)
-            // Payload: 2 bytes code + "bye"
             #expect(frame.payload.count == 5)
-            #expect(frame.payload[0] == Byte(0x03))  // 1000 >> 8
-            #expect(frame.payload[1] == Byte(0xE8))  // 1000 & 0xFF
+            #expect(frame.payload[0] == Byte(0x03))
+            #expect(frame.payload[1] == Byte(0xE8))
         }
 
         @Test
@@ -219,12 +216,11 @@ extension `IETF.RFC.6455 Tests`.`RFC 6455 WebSocket Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`6455`.Frame.serialize(frame, into: &buffer)
 
-            // FIN + text opcode, no mask + length 2, "Hi"
             #expect(buffer.count == 4)
-            #expect(buffer[0] == Byte(0x81))  // FIN + text
-            #expect(buffer[1] == Byte(0x02))  // no mask + length 2
-            #expect(buffer[2] == Byte(0x48))  // 'H'
-            #expect(buffer[3] == Byte(0x69))  // 'i'
+            #expect(buffer[0] == Byte(0x81))
+            #expect(buffer[1] == Byte(0x02))
+            #expect(buffer[2] == Byte(0x48))
+            #expect(buffer[3] == Byte(0x69))
         }
 
         @Test
@@ -235,11 +231,9 @@ extension `IETF.RFC.6455 Tests`.`RFC 6455 WebSocket Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`6455`.Frame.serialize(frame, into: &buffer)
 
-            // FIN + text, mask + length, 4 mask bytes, 2 masked bytes
             #expect(buffer.count == 8)
-            #expect(buffer[0] == Byte(0x81))  // FIN + text
-            #expect(buffer[1] == Byte(0x82))  // mask bit + length 2
-            // Mask bytes
+            #expect(buffer[0] == Byte(0x81))
+            #expect(buffer[1] == Byte(0x82))
             #expect(buffer[2] == Byte(0x37))
             #expect(buffer[3] == Byte(0xfa))
             #expect(buffer[4] == Byte(0x21))
