@@ -73,6 +73,7 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         _ frame: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
+        buffer.reserveCapacity(buffer.count + 14 + frame.payload.count)
         var byte0: UInt8 = frame.opcode.bits
         if frame.fin { byte0 |= 0x80 }
         if frame.rsv1 { byte0 |= 0x40 }
@@ -90,11 +91,11 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         } else if payloadLength <= 65535 {
             byte1 |= 126
             buffer.append(Byte(byte1))
-            buffer.append(contentsOf: UInt16(payloadLength).bytes(endianness: .big))
+            buffer.append(UInt16(payloadLength), endianness: .big)
         } else {
             byte1 |= 127
             buffer.append(Byte(byte1))
-            buffer.append(contentsOf: UInt64(payloadLength).bytes(endianness: .big))
+            buffer.append(UInt64(payloadLength), endianness: .big)
         }
 
         if let mask = frame.mask {
@@ -103,8 +104,9 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
             buffer.append(Byte(mask.bytes.2))
             buffer.append(Byte(mask.bytes.3))
 
-            let maskedUInt8 = mask.applying(to: frame.payload.map(\.bitPattern))
-            buffer.append(contentsOf: maskedUInt8.lazy.map(Byte.init(bitPattern:)))
+            for (offset, byte) in frame.payload.enumerated() {
+                buffer.append(Byte(bitPattern: byte.bitPattern ^ mask.byte(at: UInt64(offset))))
+            }
         } else {
             buffer.append(contentsOf: frame.payload)
         }
@@ -137,6 +139,7 @@ extension IETF.RFC.`6455`.Frame {
             throw code.invalid
         }
         var payload: [Byte] = []
+        payload.reserveCapacity(2 + reason.utf8.count)
         IETF.RFC.`6455`.CloseCode.serialize(code, into: &payload)
         payload.append(contentsOf: reason.utf8.lazy.map(Byte.init(bitPattern:)))
         return try Self(opcode: .close, mask: mask, payload: payload)

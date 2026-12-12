@@ -1,4 +1,3 @@
-import Formatter
 public import Ordinal
 
 extension IETF.RFC.`6455` {
@@ -87,8 +86,20 @@ extension IETF.RFC.`6455`.MaskingKey: Codable {
 
 extension IETF.RFC.`6455`.MaskingKey: CustomStringConvertible {
     public var description: String {
-        bytes.0.formatted(Radix.Formatter.hex.padded(width: Cardinal(UInt(2)))) + bytes.1.formatted(Radix.Formatter.hex.padded(width: Cardinal(UInt(2))))
-            + bytes.2.formatted(Radix.Formatter.hex.padded(width: Cardinal(UInt(2))))
-            + bytes.3.formatted(Radix.Formatter.hex.padded(width: Cardinal(UInt(2))))
+        var text = ""
+        Self.append(hex: bytes.0, to: &text)
+        Self.append(hex: bytes.1, to: &text)
+        Self.append(hex: bytes.2, to: &text)
+        Self.append(hex: bytes.3, to: &text)
+        return text
+    }
+
+    private static func append(hex byte: UInt8, to text: inout String) {
+        text.append(digit(byte >> 4))
+        text.append(digit(byte & 0x0F))
+    }
+
+    private static func digit(_ nibble: UInt8) -> Character {
+        Character(Unicode.Scalar(nibble < 10 ? nibble + 0x30 : nibble + 0x57))
     }
 }

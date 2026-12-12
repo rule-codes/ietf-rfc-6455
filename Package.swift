@@ -22,7 +22,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Serializer"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/formatter", branch: "main", traits: ["Radix"]),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
@@ -33,7 +32,6 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ASCII", package: "ascii"),
-                .product(name: "Formatter", package: "formatter"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Ordinal", package: "ordinal"),

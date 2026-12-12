@@ -111,6 +111,11 @@ extension `IETF.RFC.6455 Tests`.`RFC 6455 WebSocket Tests` {
         }
 
         @Test
+        func `Description is eight lowercase hex digits`() {
+            #expect(IETF.RFC.`6455`.MaskingKey(0x12, 0x0A, 0xBC, 0x00).description == "120abc00")
+        }
+
+        @Test
         func `Subscript access`() {
             let key = IETF.RFC.`6455`.MaskingKey(0xAA, 0xBB, 0xCC, 0xDD)
             #expect(key[0 as Ordinal] == 0xAA)

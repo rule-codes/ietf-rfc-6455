@@ -99,7 +99,7 @@ extension IETF.RFC.`6455`.CloseCode {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         let value = code.rawValue
-        buffer.append(contentsOf: value.bytes(endianness: .big))
+        buffer.append(value, endianness: .big)
     }
 }
 
