@@ -47,24 +47,6 @@ extension IETF.RFC.`6455` {
             self.payload = payload
         }
 
-        init(
-            __unchecked: Void,
-            fin: Bool,
-            rsv1: Bool,
-            rsv2: Bool,
-            rsv3: Bool,
-            opcode: Opcode,
-            mask: MaskingKey?,
-            payload: [Byte]
-        ) {
-            self.fin = fin
-            self.rsv1 = rsv1
-            self.rsv2 = rsv2
-            self.rsv3 = rsv3
-            self.opcode = opcode
-            self.mask = mask
-            self.payload = payload
-        }
     }
 }
 
