@@ -1,5 +1,5 @@
 extension IETF.RFC.`6455` {
-    public struct Opcode: RawRepresentable, Sendable, Hashable, Codable {
+    public struct Opcode: RawRepresentable, Sendable, Hashable {
         public let rawValue: UInt8
 
         public init(rawValue: UInt8) {

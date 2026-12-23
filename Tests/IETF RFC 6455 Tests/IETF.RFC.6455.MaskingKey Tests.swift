@@ -1,5 +1,4 @@
 import Byte
-import Foundation
 import IETF_RFC_6455
 import Testing
 
@@ -27,12 +26,5 @@ import Testing
 
         #expect(!others.contains(key))
         #expect(Set(others + [key, IETF.RFC.`6455`.MaskingKey(value: 0x37FA_213D)]).count == 5)
-    }
-
-    @Test func `a key is coded as its four bytes in one number`() throws {
-        let data = try JSONEncoder().encode(key)
-
-        #expect(String(decoding: data, as: UTF8.self) == "939139389")
-        #expect(try JSONDecoder().decode(IETF.RFC.`6455`.MaskingKey.self, from: data) == key)
     }
 }

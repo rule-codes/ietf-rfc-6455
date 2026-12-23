@@ -70,20 +70,6 @@ extension IETF.RFC.`6455`.MaskingKey: Hashable {
     }
 }
 
-extension IETF.RFC.`6455`.MaskingKey: Codable {
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let value = try container.decode(UInt32.self)
-        self.init(value: value)
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.singleValueContainer()
-        let value = (UInt32(bytes.0) << 24) | (UInt32(bytes.1) << 16) | (UInt32(bytes.2) << 8) | UInt32(bytes.3)
-        try container.encode(value)
-    }
-}
-
 extension IETF.RFC.`6455`.MaskingKey: CustomStringConvertible {
     public var description: String {
         var text = ""

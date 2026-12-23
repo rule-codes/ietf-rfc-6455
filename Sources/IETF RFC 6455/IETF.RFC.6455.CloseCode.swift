@@ -2,7 +2,7 @@ import Binary
 import Byte
 
 extension IETF.RFC.`6455` {
-    public struct CloseCode: RawRepresentable, Sendable, Hashable, Codable, Comparable {
+    public struct CloseCode: RawRepresentable, Sendable, Hashable, Comparable {
         public let rawValue: UInt16
 
         public init(rawValue: UInt16) {
