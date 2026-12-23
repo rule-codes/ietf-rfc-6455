@@ -42,17 +42,8 @@ extension IETF.RFC.`6455`.CloseCode {
 
     public var isValid: Bool {
         switch rawValue {
-        case 1005, 1006, 1015:
-            return false
-
-        case 0..<1000:
-            return false
-
-        case 5000...:
-            return false
-
-        default:
-            return true
+        case 1000...1003, 1007...1014, 3000...4999: true
+        default: false
         }
     }
 

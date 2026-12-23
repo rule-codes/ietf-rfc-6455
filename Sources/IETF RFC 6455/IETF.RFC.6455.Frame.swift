@@ -47,6 +47,21 @@ extension IETF.RFC.`6455` {
             self.payload = payload
         }
 
+        init(__unchecked: Void, fin: Bool, opcode: Opcode, mask: MaskingKey?, payload: [Byte]) {
+            self.fin = fin
+            self.rsv1 = false
+            self.rsv2 = false
+            self.rsv3 = false
+            self.opcode = opcode
+            self.mask = mask
+            self.payload = payload
+        }
+    }
+}
+
+extension IETF.RFC.`6455`.Frame {
+    init(part payload: [Byte], opcode: IETF.RFC.`6455`.Opcode, fin: Bool, mask: IETF.RFC.`6455`.MaskingKey?) {
+        self.init(__unchecked: (), fin: fin, opcode: opcode, mask: mask, payload: payload)
     }
 }
 
@@ -117,13 +132,6 @@ extension IETF.RFC.`6455`.Frame {
         reason: String = "",
         mask: IETF.RFC.`6455`.MaskingKey? = nil
     ) throws(Error) -> Self {
-        guard code.isValid else {
-            throw code.invalid
-        }
-        var payload: [Byte] = []
-        payload.reserveCapacity(2 + reason.utf8.count)
-        IETF.RFC.`6455`.CloseCode.serialize(code, into: &payload)
-        payload.append(contentsOf: reason.utf8.lazy.map(Byte.init(bitPattern:)))
-        return try Self(opcode: .close, mask: mask, payload: payload)
+        try IETF.RFC.`6455`.Close(code, reason: reason).frame(mask: mask)
     }
 }
