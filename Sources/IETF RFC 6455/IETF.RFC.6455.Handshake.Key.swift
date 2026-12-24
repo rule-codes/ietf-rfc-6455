@@ -1,6 +1,6 @@
 public import Byte
 internal import IETF_RFC_4648
-internal import NIST_FIPS_180_4
+internal import NIST_FIPS_180
 
 extension IETF.RFC.`6455`.Handshake {
     public struct Key: Hashable, Sendable {
@@ -21,6 +21,6 @@ extension IETF.RFC.`6455`.Handshake {
 
 extension IETF.RFC.`6455`.Handshake.Key {
     public var accept: String {
-        String.base64(NIST.FIPS.`180-4`.SHA1.digest([Byte](utf8: text + IETF.RFC.`6455`.guid)).bytes)
+        String.base64(NIST.FIPS.`180`.SHA1.digest([Byte](utf8: text + IETF.RFC.`6455`.guid)).bytes)
     }
 }
