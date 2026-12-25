@@ -5,11 +5,7 @@ extension IETF.RFC.`6455` {
     public struct Frame: Sendable, Hashable {
         public let fin: Bool
 
-        public let rsv1: Bool
-
-        public let rsv2: Bool
-
-        public let rsv3: Bool
+        public let reserved: Reserved
 
         public let opcode: Opcode
 
@@ -19,9 +15,7 @@ extension IETF.RFC.`6455` {
 
         public init(
             fin: Bool = true,
-            rsv1: Bool = false,
-            rsv2: Bool = false,
-            rsv3: Bool = false,
+            reserved: Reserved = [],
             opcode: Opcode,
             mask: MaskingKey? = nil,
             payload: [Byte]
@@ -39,19 +33,15 @@ extension IETF.RFC.`6455` {
             }
 
             self.fin = fin
-            self.rsv1 = rsv1
-            self.rsv2 = rsv2
-            self.rsv3 = rsv3
+            self.reserved = reserved
             self.opcode = opcode
             self.mask = mask
             self.payload = payload
         }
 
-        init(__unchecked: Void, fin: Bool, opcode: Opcode, mask: MaskingKey?, payload: [Byte]) {
+        init(__unchecked: Void, fin: Bool, reserved: Reserved, opcode: Opcode, mask: MaskingKey?, payload: [Byte]) {
             self.fin = fin
-            self.rsv1 = false
-            self.rsv2 = false
-            self.rsv3 = false
+            self.reserved = reserved
             self.opcode = opcode
             self.mask = mask
             self.payload = payload
@@ -60,8 +50,14 @@ extension IETF.RFC.`6455` {
 }
 
 extension IETF.RFC.`6455`.Frame {
-    init(part payload: [Byte], opcode: IETF.RFC.`6455`.Opcode, fin: Bool, mask: IETF.RFC.`6455`.MaskingKey?) {
-        self.init(__unchecked: (), fin: fin, opcode: opcode, mask: mask, payload: payload)
+    init(
+        part payload: [Byte],
+        opcode: IETF.RFC.`6455`.Opcode,
+        fin: Bool,
+        mask: IETF.RFC.`6455`.MaskingKey?,
+        reserved: Reserved = []
+    ) {
+        self.init(__unchecked: (), fin: fin, reserved: reserved, opcode: opcode, mask: mask, payload: payload)
     }
 }
 
@@ -73,9 +69,9 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         buffer.reserveCapacity(buffer.count + 14 + frame.payload.count)
         var byte0: UInt8 = frame.opcode.bits
         if frame.fin { byte0 |= 0x80 }
-        if frame.rsv1 { byte0 |= 0x40 }
-        if frame.rsv2 { byte0 |= 0x20 }
-        if frame.rsv3 { byte0 |= 0x10 }
+        if frame.reserved.contains(.rsv1) { byte0 |= 0x40 }
+        if frame.reserved.contains(.rsv2) { byte0 |= 0x20 }
+        if frame.reserved.contains(.rsv3) { byte0 |= 0x10 }
         buffer.append(Byte(byte0))
 
         let masked = frame.mask != nil

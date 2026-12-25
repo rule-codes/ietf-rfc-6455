@@ -110,4 +110,34 @@ import Testing
         reader.append(Self.bytes([0x81, 0x00]))
         #expect(throws: Violation.reservedBits) { try reader.next() }
     }
+
+    @Test func `claimed reserved bits are carried by the frame and written back`() throws {
+        let compressed: [UInt8] = [0xF2, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00]
+        var reader = Frame.Reader(role: .client, maximum: 1000, claimed: .rsv1)
+        reader.append(Self.bytes([0xC1, 0x07] + compressed))
+        let frame = try #require(try reader.next())
+        #expect(frame == (try Frame(reserved: .rsv1, opcode: .text, payload: Self.bytes(compressed))))
+        #expect(Self.wire(frame) == Self.bytes([0xC1, 0x07] + compressed))
+    }
+
+    @Test func `the compressed fragments of RFC 7692 keep the bit on the first only`() throws {
+        var reader = Frame.Reader(role: .client, maximum: 1000, claimed: .rsv1)
+        reader.append(Self.bytes([0x41, 0x03, 0xF2, 0x48, 0xCD, 0x80, 0x04, 0xC9, 0xC9, 0x07, 0x00]))
+        #expect(try reader.next()?.reserved == .rsv1)
+        #expect(try reader.next()?.reserved == [])
+    }
+
+    @Test(arguments: [Frame.Reserved.rsv1, .rsv2, .rsv3, [.rsv1, .rsv3], [.rsv1, .rsv2, .rsv3]])
+    func `a reserved bit is read only when it is claimed`(claimed: Frame.Reserved) throws {
+        for bits in stride(from: UInt8(0), through: 0x70, by: 0x10) {
+            var reader = Frame.Reader(role: .client, maximum: 10, claimed: claimed)
+            reader.append(Self.bytes([0x82 | bits, 0x00]))
+            let reserved = Frame.Reserved(rawValue: bits)
+            if reserved.isSubset(of: claimed) {
+                #expect(try reader.next()?.reserved == reserved)
+            } else {
+                #expect(throws: Violation.reservedBits) { try reader.next() }
+            }
+        }
+    }
 }

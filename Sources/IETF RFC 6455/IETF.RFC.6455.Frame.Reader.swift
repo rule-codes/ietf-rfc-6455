@@ -5,13 +5,15 @@ extension IETF.RFC.`6455`.Frame {
     public struct Reader: Sendable {
         public let role: IETF.RFC.`6455`.Role
         public let maximum: UInt64
+        public let claimed: IETF.RFC.`6455`.Frame.Reserved
         private var bytes: [Byte] = []
         private var start = 0
         private var violation: IETF.RFC.`6455`.Violation?
 
-        public init(role: IETF.RFC.`6455`.Role, maximum: UInt64) {
+        public init(role: IETF.RFC.`6455`.Role, maximum: UInt64, claimed: IETF.RFC.`6455`.Frame.Reserved = []) {
             self.role = role
             self.maximum = maximum
+            self.claimed = claimed
         }
     }
 }
@@ -44,7 +46,8 @@ extension IETF.RFC.`6455`.Frame.Reader {
     private mutating func frame() throws(IETF.RFC.`6455`.Violation) -> IETF.RFC.`6455`.Frame? {
         guard bytes.count > start else { return nil }
         let first = bytes[start].bitPattern
-        guard first & 0x70 == 0 else { throw .reservedBits }
+        let reserved = IETF.RFC.`6455`.Frame.Reserved(rawValue: first)
+        guard reserved.isSubset(of: claimed) else { throw .reservedBits }
         let opcode = IETF.RFC.`6455`.Opcode(rawValue: first)
         guard !opcode.isReserved else { throw .opcode(opcode) }
         let fin = first & 0x80 != 0
@@ -75,7 +78,7 @@ extension IETF.RFC.`6455`.Frame.Reader {
                 bytes[end + 3].bitPattern
             ) : nil
         start = range.upperBound
-        return IETF.RFC.`6455`.Frame(part: payload(range, mask), opcode: opcode, fin: fin, mask: mask)
+        return IETF.RFC.`6455`.Frame(part: payload(range, mask), opcode: opcode, fin: fin, mask: mask, reserved: reserved)
     }
 
     private func length(_ short: UInt8, at offset: Int) throws(IETF.RFC.`6455`.Violation) -> (length: UInt64, end: Int)? {
