@@ -67,36 +67,15 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         buffer.reserveCapacity(buffer.count + 14 + frame.payload.count)
-        var byte0: UInt8 = frame.opcode.bits
-        if frame.fin { byte0 |= 0x80 }
-        if frame.reserved.contains(.rsv1) { byte0 |= 0x40 }
-        if frame.reserved.contains(.rsv2) { byte0 |= 0x20 }
-        if frame.reserved.contains(.rsv3) { byte0 |= 0x10 }
-        buffer.append(Byte(byte0))
-
-        let masked = frame.mask != nil
-        var byte1: UInt8 = masked ? 0x80 : 0
-
-        let payloadLength = frame.payload.count
-        if payloadLength < 126 {
-            byte1 |= UInt8(payloadLength)
-            buffer.append(Byte(byte1))
-        } else if payloadLength <= 65535 {
-            byte1 |= 126
-            buffer.append(Byte(byte1))
-            buffer.append(UInt16(payloadLength), endianness: .big)
-        } else {
-            byte1 |= 127
-            buffer.append(Byte(byte1))
-            buffer.append(UInt64(payloadLength), endianness: .big)
-        }
+        Header.write(
+            fin: frame.fin,
+            reserved: frame.reserved,
+            opcode: frame.opcode,
+            mask: frame.mask,
+            length: UInt64(frame.payload.count)
+        ) { buffer.append($0) }
 
         if let mask = frame.mask {
-            buffer.append(Byte(mask.bytes.0))
-            buffer.append(Byte(mask.bytes.1))
-            buffer.append(Byte(mask.bytes.2))
-            buffer.append(Byte(mask.bytes.3))
-
             for (offset, byte) in frame.payload.enumerated() {
                 buffer.append(Byte(bitPattern: byte.bitPattern ^ mask.byte(at: UInt64(offset))))
             }

@@ -15,3 +15,9 @@ extension IETF.RFC.`6455`.Frame.Reserved {
 
     public static let rsv3 = Self(rawValue: 0x10)
 }
+
+extension IETF.RFC.`6455`.Frame.Reserved {
+    var bits: UInt8 {
+        rawValue
+    }
+}
