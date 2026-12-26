@@ -20,14 +20,16 @@ import Testing
     @Test(arguments: [0, 1, 125, 126, 65535, 65536] as [UInt64])
     func `a written header is read back, and not before its length is whole`(length: UInt64) throws {
         var wire: [Byte] = []
-        Header.write(fin: false, reserved: .rsv1, opcode: .binary, mask: nil, length: length) { wire.append($0) }
-        #expect(wire.count == Header.size(length: length, mask: nil))
+        let written = Header(fin: false, reserved: .rsv1, opcode: .binary, length: length)
+        written.write { wire.append($0) }
+        #expect(wire.count == written.size)
         let header = try #require(Header(reading: wire))
         #expect(header.length == length)
         #expect(header.reserved == .rsv1)
         #expect(!header.fin)
         #expect(header.isMinimal)
         #expect(header.first == wire[0])
+        #expect(header == written)
         #expect(Header(reading: wire.dropLast()) == nil)
     }
 
@@ -37,5 +39,21 @@ import Testing
         #expect(header.opcode.isReserved)
         #expect(header.reserved == [.rsv1, .rsv2, .rsv3])
         #expect(header.length == 5)
+    }
+
+    @Test func `a masked header is written without its key, which it counts`() throws {
+        let header = Header(opcode: .text, isMasked: true, length: 5)
+        var wire: [Byte] = []
+        header.write { wire.append($0) }
+        #expect(wire == Self.bytes([0x81, 0x85]))
+        #expect(header.size == 6)
+    }
+
+    @Test func `a header read with a longer length form than it needs is written as it was read`() throws {
+        let octets = Self.bytes([0x82, 0x7E, 0x00, 0x05])
+        let header = try #require(Header(reading: octets))
+        var wire: [Byte] = []
+        header.write { wire.append($0) }
+        #expect(wire == octets)
     }
 }

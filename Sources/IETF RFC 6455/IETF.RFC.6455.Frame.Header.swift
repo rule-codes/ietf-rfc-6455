@@ -42,6 +42,22 @@ extension IETF.RFC.`6455`.Frame {
             self.length = length
             self.count = 2 + extended
         }
+
+        // SOURCE: RFC 6455, section 5.2
+        public init(
+            fin: Bool = true,
+            reserved: Reserved = [],
+            opcode: IETF.RFC.`6455`.Opcode,
+            isMasked: Bool = false,
+            length: UInt64
+        ) {
+            self.fin = fin
+            self.reserved = reserved
+            self.opcode = opcode
+            self.isMasked = isMasked
+            self.length = length
+            self.count = 2 + Self.extended(length)
+        }
     }
 }
 
@@ -51,65 +67,36 @@ extension IETF.RFC.`6455`.Frame.Header {
     }
 
     public var isMinimal: Bool {
-        count == Self.size(length: length, mask: nil)
+        count == 2 + Self.extended(length)
     }
 
     public var first: Byte {
-        Self.first(fin: fin, reserved: reserved, opcode: opcode)
+        Byte(bitPattern: (fin ? 0x80 : 0) | reserved.bits | opcode.bits)
     }
 
-    public static func size(length: UInt64, mask: IETF.RFC.`6455`.MaskingKey?) -> Int {
-        let extended =
-            switch length {
-            case ...125: 0
-            case ...0xFFFF: 2
-            default: 8
+    public func write(_ put: (Byte) -> Void) {
+        put(first)
+        let masked: UInt8 = isMasked ? 0x80 : 0
+        let extended = count - 2
+        let short: UInt8 =
+            switch extended {
+            case 0: UInt8(truncatingIfNeeded: length)
+            case 2: 126
+            default: 127
             }
-        return 2 + extended + (mask == nil ? 0 : 4)
-    }
-
-    public static func write(
-        fin: Bool,
-        reserved: IETF.RFC.`6455`.Frame.Reserved,
-        opcode: IETF.RFC.`6455`.Opcode,
-        mask: IETF.RFC.`6455`.MaskingKey?,
-        length: UInt64,
-        _ put: (Byte) -> Void
-    ) {
-        put(first(fin: fin, reserved: reserved, opcode: opcode))
-        let masked: UInt8 = mask == nil ? 0 : 0x80
-        let extended: Int
-        switch length {
-        case ...125:
-            put(Byte(bitPattern: masked | UInt8(truncatingIfNeeded: length)))
-            extended = 0
-
-        case ...0xFFFF:
-            put(Byte(bitPattern: masked | 126))
-            extended = 2
-
-        default:
-            put(Byte(bitPattern: masked | 127))
-            extended = 8
-        }
+        put(Byte(bitPattern: masked | short))
         var shift = extended * 8
         while shift > 0 {
             shift -= 8
             put(Byte(bitPattern: UInt8(truncatingIfNeeded: length >> shift)))
         }
-        if let mask {
-            put(Byte(bitPattern: mask.bytes.0))
-            put(Byte(bitPattern: mask.bytes.1))
-            put(Byte(bitPattern: mask.bytes.2))
-            put(Byte(bitPattern: mask.bytes.3))
-        }
     }
 
-    private static func first(
-        fin: Bool,
-        reserved: IETF.RFC.`6455`.Frame.Reserved,
-        opcode: IETF.RFC.`6455`.Opcode
-    ) -> Byte {
-        Byte(bitPattern: (fin ? 0x80 : 0) | reserved.bits | opcode.bits)
+    private static func extended(_ length: UInt64) -> Int {
+        switch length {
+        case ...125: 0
+        case ...0xFFFF: 2
+        default: 8
+        }
     }
 }

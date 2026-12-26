@@ -67,15 +67,19 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         buffer.reserveCapacity(buffer.count + 14 + frame.payload.count)
-        Header.write(
+        Header(
             fin: frame.fin,
             reserved: frame.reserved,
             opcode: frame.opcode,
-            mask: frame.mask,
+            isMasked: frame.mask != nil,
             length: UInt64(frame.payload.count)
-        ) { buffer.append($0) }
+        ).write { buffer.append($0) }
 
         if let mask = frame.mask {
+            buffer.append(Byte(bitPattern: mask.bytes.0))
+            buffer.append(Byte(bitPattern: mask.bytes.1))
+            buffer.append(Byte(bitPattern: mask.bytes.2))
+            buffer.append(Byte(bitPattern: mask.bytes.3))
             for (offset, byte) in frame.payload.enumerated() {
                 buffer.append(Byte(bitPattern: byte.bitPattern ^ mask.byte(at: UInt64(offset))))
             }
