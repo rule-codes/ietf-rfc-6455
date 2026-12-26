@@ -94,3 +94,6 @@ extension IETF.RFC.`6455`.Frame.Reader {
         return payload
     }
 }
+
+extension IETF.RFC.`6455`.Frame.Reader: Swift.Equatable {}
+extension IETF.RFC.`6455`.Frame.Reader: Swift.Hashable {}
