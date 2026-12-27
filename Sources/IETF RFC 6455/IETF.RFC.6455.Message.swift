@@ -22,11 +22,11 @@ extension IETF.RFC.`6455`.Message {
             return [IETF.RFC.`6455`.Frame(part: payload, opcode: opcode, fin: true, mask: mask())]
         }
         return stride(from: 0, to: payload.count, by: size).map { start in
-            let end = payload.count - start > size ? start + size : payload.count
+            let part = payload.dropFirst(start).prefix(size)
             return IETF.RFC.`6455`.Frame(
-                part: Array(payload[start..<end]),
+                part: Array(part),
                 opcode: start == 0 ? opcode : .continuation,
-                fin: end == payload.count,
+                fin: part.endIndex == payload.count,
                 mask: mask()
             )
         }

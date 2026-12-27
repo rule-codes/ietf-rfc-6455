@@ -22,4 +22,12 @@ import Testing
             ]
         )
     }
+
+    @Test func `each range of section 7.4.2 begins and ends where the RFC says`() {
+        let codes = [999, 1000, 2999, 3000, 3999, 4000, 4999, 5000].map { IETF.RFC.`6455`.CloseCode(rawValue: $0) }
+        #expect(codes.map(\.isProtocolDefined) == [false, true, true, false, false, false, false, false])
+        #expect(codes.map(\.isLibraryCode) == [false, false, false, true, true, false, false, false])
+        #expect(codes.map(\.isApplicationCode) == [false, false, false, false, false, true, true, false])
+        #expect(!(codes[1] < codes[1]))
+    }
 }

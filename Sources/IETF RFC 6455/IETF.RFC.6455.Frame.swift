@@ -66,7 +66,7 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
         _ frame: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.reserveCapacity(buffer.count + 14 + frame.payload.count)
+        buffer.reserveCapacity(buffer.count &+ 14 &+ frame.payload.count)
         Header(
             fin: frame.fin,
             reserved: frame.reserved,

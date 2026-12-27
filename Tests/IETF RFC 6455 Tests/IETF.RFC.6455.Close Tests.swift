@@ -33,4 +33,9 @@ import Testing
             try Close(.normalClosure, reason: String(repeating: "a", count: 124))
         }
     }
+
+    @Test func `a reason of 123 bytes fills a close frame`() throws {
+        let close = try Close(.normalClosure, reason: String(repeating: "a", count: 123))
+        #expect(close.frame().payload.count == 125)
+    }
 }

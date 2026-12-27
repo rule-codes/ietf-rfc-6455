@@ -31,7 +31,7 @@ extension IETF.RFC.`6455` {
             self.init(code: code, reason: reason)
         }
 
-        private init(code: CloseCode, reason: String) {
+        init(code: CloseCode?, reason: String) {
             self.code = code
             self.reason = reason
         }

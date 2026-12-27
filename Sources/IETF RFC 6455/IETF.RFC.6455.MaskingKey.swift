@@ -81,11 +81,7 @@ extension IETF.RFC.`6455`.MaskingKey: CustomStringConvertible {
     }
 
     private static func append(hex byte: UInt8, to text: inout String) {
-        text.append(digit(byte >> 4))
-        text.append(digit(byte & 0x0F))
-    }
-
-    private static func digit(_ nibble: UInt8) -> Character {
-        Character(Unicode.Scalar(nibble < 10 ? nibble + 0x30 : nibble + 0x57))
+        text.append(String(byte >> 4, radix: 16))
+        text.append(String(byte & 0x0F, radix: 16))
     }
 }

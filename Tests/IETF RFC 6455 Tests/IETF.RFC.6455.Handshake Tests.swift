@@ -74,7 +74,7 @@ import Testing
         var request: Request = try Self.handshake().request()
         request.headers = try Self.replaced(request.headers, .connection, ["keep-alive, \tUPGRADE "])
         request.headers = try Self.replaced(request.headers, .upgrade, ["h2c, WebSocket"])
-        request.headers = try Self.replaced(request.headers, .webSocketProtocol, ["chat", " superchat,"])
+        request.headers = try Self.replaced(request.headers, .webSocketProtocol, ["chat, ,", " superchat,"])
         request.headers = try Self.replaced(request.headers, .webSocketExtensions, ["permessage-deflate"])
         #expect(try Handshake(request, version: .init(major: 1, minor: 1)) == Self.handshake())
     }
@@ -130,5 +130,15 @@ import Testing
             let _: Response = try Self.handshake().response(subprotocol: IETF.RFC.`9110`.Token("other"))
         }
         #expect(throws: Handshake.Error.subprotocol) { try Self.handshake(["chat", "chat"]) }
+    }
+
+    @Test func `a request is read from HTTP 1.1 on`() throws {
+        let request: Request = try Self.handshake().request()
+        for (major, minor) in [(0, 9), (1, 0)] as [(UInt, UInt)] {
+            #expect(throws: Handshake.Error.http) { try Handshake(request, version: .init(major: major, minor: minor)) }
+        }
+        for (major, minor) in [(1, 1), (1, 2), (2, 0)] as [(UInt, UInt)] {
+            #expect(try Handshake(request, version: .init(major: major, minor: minor)) == Self.handshake())
+        }
     }
 }

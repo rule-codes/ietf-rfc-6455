@@ -1,0 +1,72 @@
+[
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift IETF.RFC.`6455`.Frame.Reader.append condition",
+    "digest": "c9d6247c86a671d5",
+    "claim": "unnoticeable",
+    "reason": "The condition only chooses when the bytes already read are dropped from the front of `bytes`. The branch removes the first `start` bytes and sets `start` to 0, so the unread bytes, all that `next()` reads, are the same with and without it; only memory and time differ.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Message.swift IETF.RFC.`6455`.Message.frames comparison",
+    "digest": "54e3682a44bcbb47",
+    "claim": "unnoticeable",
+    "reason": "The two differ only where the payload is exactly `size` bytes. The stride then makes one frame from 0 with the whole payload, the message's opcode, `fin` true and one call of `mask`, which is what the guard returns; it only saves time.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift append precondition",
+    "digest": "fe66f4d4d6843629-f767614ba139ed16",
+    "claim": "safe",
+    "reason": "The branch before it ends when `start` equals `bytes.count`, and `start` never passes the count: `frame()` alone sets it to anything but 0, to the end of a range that its guard on `bytes.count - position` keeps inside `bytes`, and where `append` or `next()` empties `bytes` it sets `start` to 0.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift frame arithmetic",
+    "digest": "7c5e682b62fe0239-bb21aa22ae68b158",
+    "claim": "safe",
+    "reason": "`position` begins at `start`, which is 0 or the end of an earlier range inside `bytes`, and only `octet(at:)` moves it, by one and only while it is below `bytes.count`; so it lies between 0 and the count, and the difference is not negative.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift frame arithmetic",
+    "digest": "adb610047b838b70-bb21aa22ae68b158",
+    "claim": "safe",
+    "reason": "The guard on the line before it lets only a `length` of at most `bytes.count - position` through, so the sum is at most `bytes.count`.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift octet arithmetic",
+    "digest": "43399e28116e7714-63377d2b4f407a92",
+    "claim": "safe",
+    "reason": "`guard position >= 0, position < bytes.count` comes before it, so `position + 1` is at most `bytes.count`.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift octet index",
+    "digest": "2e489bb816ed423c-63377d2b4f407a92",
+    "claim": "safe",
+    "reason": "`guard position >= 0, position < bytes.count` comes before it, and `position` moves only in the `defer`, after this read.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Frame.Reader.swift payload index",
+    "digest": "b198d4bfed5cb94f-09e93ab87622c531",
+    "claim": "safe",
+    "reason": "Its one caller, `frame()`, hands over `position..<(position + length)`, with `position` from 0 to `bytes.count` and, by the guard before it, `length` at most `bytes.count - position`; so the range lies inside `bytes`, which nothing changes in between.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Message.swift frames precondition",
+    "digest": "853c828a091a4a1c-14fda08d404fda1d",
+    "claim": "safe",
+    "reason": "`size` is `max(1, Int(clamping: maximum))`, so the step is at least 1.",
+    "writer": 9874
+  },
+  {
+    "place": "Sources/IETF RFC 6455/IETF.RFC.6455.Message.swift frames precondition",
+    "digest": "3a69a2542d88b73f-14fda08d404fda1d",
+    "claim": "safe",
+    "reason": "`start` comes from `stride(from: 0, to: payload.count, by: size)` with a `size` of at least 1, so it is never below 0.",
+    "writer": 9874
+  }
+]

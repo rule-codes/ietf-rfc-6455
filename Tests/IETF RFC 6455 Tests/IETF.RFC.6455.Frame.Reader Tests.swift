@@ -140,4 +140,9 @@ import Testing
             }
         }
     }
+
+    @Test func `a control frame of 125 bytes is read`() throws {
+        let data = [UInt8](repeating: 7, count: 125)
+        #expect(try Self.read([0x89, 0x7D] + data) == Frame.ping(Self.bytes(data)))
+    }
 }

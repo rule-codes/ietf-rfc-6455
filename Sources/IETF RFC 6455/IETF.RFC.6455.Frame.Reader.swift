@@ -43,8 +43,8 @@ extension IETF.RFC.`6455`.Frame.Reader {
     }
 
     private mutating func frame() throws(IETF.RFC.`6455`.Violation) -> IETF.RFC.`6455`.Frame? {
-        guard bytes.count > start else { return nil }
-        let first = bytes[start].bitPattern
+        var position = start
+        guard let first = octet(at: &position) else { return nil }
         let reserved = IETF.RFC.`6455`.Frame.Reserved(rawValue: first)
         guard reserved.isSubset(of: claimed) else { throw .reservedBits }
         let opcode = IETF.RFC.`6455`.Opcode(rawValue: first)
@@ -52,44 +52,46 @@ extension IETF.RFC.`6455`.Frame.Reader {
         let fin = first & 0x80 != 0
         guard fin || !opcode.isControl else { throw .fragmentedControl }
 
-        guard bytes.count - start >= 2 else { return nil }
-        let second = bytes[start + 1].bitPattern
+        guard let second = octet(at: &position) else { return nil }
         let masked = second & 0x80 != 0
         switch role {
         case .server: guard masked else { throw .unmasked }
         case .client: guard !masked else { throw .masked }
         }
-        let short = second & 0x7F
-        guard short <= 125 || !opcode.isControl else { throw .controlLength }
+        guard second & 0x7F <= 125 || !opcode.isControl else { throw .controlLength }
 
-        guard let header = IETF.RFC.`6455`.Frame.Header(reading: bytes[start...]) else { return nil }
+        guard let header = IETF.RFC.`6455`.Frame.Header(first, second, { octet(at: &position) }) else { return nil }
         guard header.isMinimal, header.length >> 63 == 0 else { throw .lengthForm }
-        let length = header.length
-        let end = start + header.count
-        guard length <= maximum else { throw .frameLength(length) }
+        guard header.length <= maximum else { throw .frameLength(header.length) }
 
-        let body = masked ? end + 4 : end
-        guard bytes.count >= body, UInt64(bytes.count - body) >= length else { return nil }
-        let range = body..<(body + Int(length))
-        let mask =
-            masked
-            ? IETF.RFC.`6455`.MaskingKey(
-                bytes[end].bitPattern,
-                bytes[end + 1].bitPattern,
-                bytes[end + 2].bitPattern,
-                bytes[end + 3].bitPattern
-            ) : nil
+        var mask: IETF.RFC.`6455`.MaskingKey?
+        if masked {
+            guard let b0 = octet(at: &position), let b1 = octet(at: &position), let b2 = octet(at: &position),
+                let b3 = octet(at: &position)
+            else { return nil }
+            mask = IETF.RFC.`6455`.MaskingKey(b0, b1, b2, b3)
+        }
+        guard let length = Int(exactly: header.length), length <= bytes.count - position else { return nil }
+        let range = position..<(position + length)
         start = range.upperBound
         return IETF.RFC.`6455`.Frame(part: payload(range, mask), opcode: opcode, fin: fin, mask: mask, reserved: reserved)
     }
 
+    private func octet(at position: inout Int) -> UInt8? {
+        guard position >= 0, position < bytes.count else { return nil }
+        defer { position += 1 }
+        return bytes[position].bitPattern
+    }
+
     private func payload(_ range: Range<Int>, _ mask: IETF.RFC.`6455`.MaskingKey?) -> [Byte] {
-        guard let mask else { return Array(bytes[range]) }
+        let content = bytes[range]
+        guard let mask else { return Array(content) }
         var payload: [Byte] = []
-        payload.reserveCapacity(range.count)
-        for index in range {
-            let key = mask.byte(at: UInt64(index - range.lowerBound))
-            payload.append(Byte(bitPattern: bytes[index].bitPattern ^ key))
+        payload.reserveCapacity(content.count)
+        var offset: UInt64 = 0
+        for byte in content {
+            payload.append(Byte(bitPattern: byte.bitPattern ^ mask.byte(at: offset)))
+            offset &+= 1
         }
         return payload
     }

@@ -56,4 +56,11 @@ import Testing
         header.write { wire.append($0) }
         #expect(wire == octets)
     }
+
+    @Test func `a masking key adds four bytes to a header of each length form`() {
+        let lengths: [UInt64] = [125, 126, 65535, 65536]
+        #expect(lengths.map { Header(opcode: .binary, length: $0).size } == [2, 4, 4, 10])
+        #expect(lengths.map { Header(opcode: .binary, isMasked: true, length: $0).size } == [6, 8, 8, 14])
+        #expect(lengths.map { Header(opcode: .binary, isMasked: true, length: $0).count } == [2, 4, 4, 10])
+    }
 }

@@ -24,8 +24,7 @@ extension IETF.RFC.`6455`.Closing {
 
     public var answer: IETF.RFC.`6455`.Close? {
         guard state == .received, let received else { return nil }
-        guard let code = received.code else { return received }
-        do throws(IETF.RFC.`6455`.Frame.Error) { return try IETF.RFC.`6455`.Close(code) } catch { return IETF.RFC.`6455`.Close() }
+        return IETF.RFC.`6455`.Close(code: received.code, reason: "")
     }
 
     public var isClean: Bool { ended && sent != nil && received != nil }
