@@ -30,7 +30,7 @@ extension IETF.RFC.`6455`.Handshake {
     ) throws(Error) {
         let headers = request.headers
         guard request.method == .get else { throw .method }
-        guard version.major > 1 || (version.major == 1 && version.minor >= 1) else { throw .http }
+        guard version.major == 1, version.minor >= 1 else { throw .http }
         guard let authority = headers.single(.host) else { throw .host }
         let host: IETF.RFC.`9110`.Host
         do throws(IETF.RFC.`9110`.Host.Error) { host = try IETF.RFC.`9110`.Host(authority) } catch { throw .host }

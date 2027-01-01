@@ -132,12 +132,12 @@ import Testing
         #expect(throws: Handshake.Error.subprotocol) { try Self.handshake(["chat", "chat"]) }
     }
 
-    @Test func `a request is read from HTTP 1.1 on`() throws {
+    @Test func `a GET request is read from HTTP 1.1 on and not from HTTP 2 or later`() throws {
         let request: Request = try Self.handshake().request()
-        for (major, minor) in [(0, 9), (1, 0)] as [(UInt, UInt)] {
+        for (major, minor) in [(0, 9), (1, 0), (2, 0), (3, 0)] as [(UInt, UInt)] {
             #expect(throws: Handshake.Error.http) { try Handshake(request, version: .init(major: major, minor: minor)) }
         }
-        for (major, minor) in [(1, 1), (1, 2), (2, 0)] as [(UInt, UInt)] {
+        for (major, minor) in [(1, 1), (1, 2)] as [(UInt, UInt)] {
             #expect(try Handshake(request, version: .init(major: major, minor: minor)) == Self.handshake())
         }
     }
