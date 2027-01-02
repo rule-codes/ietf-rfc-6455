@@ -8,7 +8,7 @@ extension IETF.RFC.`6455`.Handshake {
     ) -> IETF.RFC.`9110`.Message.Request<Content> {
         var authority: [Byte] = []
         IETF.RFC.`3986`.URI.Authority.serialize(host.authority, into: &authority)
-        let name = String(decoding: authority.lazy.map(\.bitPattern), as: UTF8.self)
+        let name = String(decoding: authority, as: UTF8.self)
         var headers: IETF.RFC.`9110`.Message.Headers = [
             IETF.RFC.`9110`.Field(name: .host, value: IETF.RFC.`9110`.Field.Value(unchecked: name)),
             .upgrade,
@@ -18,7 +18,7 @@ extension IETF.RFC.`6455`.Handshake {
         ]
         if let origin { headers.append(IETF.RFC.`9110`.Field(name: .origin, value: origin)) }
         if !subprotocols.isEmpty {
-            let list = subprotocols.map(\.description).joined(separator: ", ")
+            let list = subprotocols.map { $0.description }.joined(separator: ", ")
             headers.append(IETF.RFC.`9110`.Field(name: .webSocketProtocol, value: IETF.RFC.`9110`.Field.Value(unchecked: list)))
         }
         return IETF.RFC.`9110`.Message.Request(method: .get, target: target, headers: headers)
