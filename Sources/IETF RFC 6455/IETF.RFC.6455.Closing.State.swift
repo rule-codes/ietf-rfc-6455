@@ -1,5 +1,5 @@
 extension IETF.RFC.`6455`.Closing {
-    @frozen public enum State: Hashable, Sendable {
+    @frozen public enum State: Hashable {
         case open
         case sent
         case received

@@ -1,7 +1,7 @@
 public import IETF_RFC_9110
 
 extension IETF.RFC.`6455`.Handshake {
-    public enum Error: Swift.Error, Hashable, Sendable {
+    public enum Error: Swift.Error, Hashable {
         case method
         case http
         case host

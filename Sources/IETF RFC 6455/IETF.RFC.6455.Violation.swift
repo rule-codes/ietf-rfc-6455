@@ -1,5 +1,5 @@
 extension IETF.RFC.`6455` {
-    public enum Violation: Swift.Error, Hashable, Sendable {
+    public enum Violation: Swift.Error, Hashable {
         case reservedBits
         case opcode(Opcode)
         case fragmentedControl

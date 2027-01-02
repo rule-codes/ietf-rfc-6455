@@ -1,5 +1,5 @@
 extension IETF.RFC.`6455`.Frame {
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
         case controlFrameMustBeFinal
 
         case controlPayloadTooLarge(_ size: Int)
