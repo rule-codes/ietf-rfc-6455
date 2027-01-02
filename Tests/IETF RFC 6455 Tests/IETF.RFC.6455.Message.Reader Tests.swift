@@ -8,7 +8,7 @@ import Testing
     typealias Violation = IETF.RFC.`6455`.Violation
 
     static func part(_ opcode: IETF.RFC.`6455`.Opcode, _ values: [UInt8], fin: Bool = true) throws -> Frame {
-        try Frame(fin: fin, opcode: opcode, payload: values.map(Byte.init(bitPattern:)))
+        try Frame(fin: fin, opcode: opcode, payload: [Byte](bitPatterns: values))
     }
 
     static func events(_ frames: [Frame], maximum: UInt64 = 1 << 20) throws(Violation) -> [IETF.RFC.`6455`.Event] {

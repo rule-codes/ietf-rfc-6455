@@ -21,7 +21,7 @@ import Testing
     @Test func `a masked frame is written as section 5.7 shows`() throws {
         let frame = try IETF.RFC.`6455`.Frame.text("Hello", mask: IETF.RFC.`6455`.MaskingKey(0x37, 0xFA, 0x21, 0x3D))
         let wire: [UInt8] = [0x81, 0x85, 0x37, 0xFA, 0x21, 0x3D, 0x7F, 0x9F, 0x4D, 0x51, 0x58]
-        #expect(Self.wire(frame) == wire.map(Byte.init(bitPattern:)))
+        #expect(Self.wire(frame) == [Byte](bitPatterns: wire))
     }
 
     @Test func `a control frame holds at most 125 bytes, a data frame more, in fragments too`() throws {

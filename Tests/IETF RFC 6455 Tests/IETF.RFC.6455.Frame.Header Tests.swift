@@ -5,7 +5,7 @@ import Testing
 @Suite struct `IETF.RFC.6455.Frame.Header Tests` {
     typealias Header = IETF.RFC.`6455`.Frame.Header
 
-    static func bytes(_ values: [UInt8]) -> [Byte] { values.map(Byte.init(bitPattern:)) }
+    static func bytes(_ values: [UInt8]) -> [Byte] { [Byte](bitPatterns: values) }
 
     @Test func `the header of a masked example of section 5.7 is read before its payload`() throws {
         let header = try #require(Header(reading: Self.bytes([0x81, 0x85, 0x37, 0xFA])))

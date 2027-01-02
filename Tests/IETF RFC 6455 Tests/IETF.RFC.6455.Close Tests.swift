@@ -6,7 +6,7 @@ import Testing
     typealias Close = IETF.RFC.`6455`.Close
     typealias Violation = IETF.RFC.`6455`.Violation
 
-    static func payload(_ values: [UInt8]) -> [Byte] { values.map(Byte.init(bitPattern:)) }
+    static func payload(_ values: [UInt8]) -> [Byte] { [Byte](bitPatterns: values) }
 
     @Test func `a close is written and read again`() throws {
         for close in [Close(), try Close(.normalClosure), try Close(.goingAway, reason: String(repeating: "é", count: 61))] {

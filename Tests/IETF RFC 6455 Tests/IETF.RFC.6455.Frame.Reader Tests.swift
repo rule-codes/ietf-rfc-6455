@@ -8,7 +8,7 @@ import Testing
 
     static let key = IETF.RFC.`6455`.MaskingKey(0x37, 0xFA, 0x21, 0x3D)
 
-    static func bytes(_ values: [UInt8]) -> [Byte] { values.map(Byte.init(bitPattern:)) }
+    static func bytes(_ values: [UInt8]) -> [Byte] { [Byte](bitPatterns: values) }
 
     static func wire(_ frame: Frame) -> [Byte] {
         var bytes: [Byte] = []

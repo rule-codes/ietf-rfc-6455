@@ -44,7 +44,7 @@ extension IETF.RFC.`6455`.Close {
         if let code {
             payload.reserveCapacity(2 + reason.utf8.count)
             IETF.RFC.`6455`.CloseCode.serialize(code, into: &payload)
-            payload.append(contentsOf: reason.utf8.lazy.map(Byte.init(bitPattern:)))
+            payload.append(utf8: reason)
         }
         return IETF.RFC.`6455`.Frame(part: payload, opcode: .close, fin: true, mask: mask)
     }

@@ -11,12 +11,12 @@ extension IETF.RFC.`6455`.Frame {
         try self.init(
             opcode: opcode,
             mask: mask,
-            payload: payload.map(Byte.init(bitPattern:))
+            payload: [Byte](bitPatterns: payload)
         )
     }
 
     @_disfavoredOverload
     public static func binary(_ data: [UInt8], mask: IETF.RFC.`6455`.MaskingKey? = nil) throws(IETF.RFC.`6455`.Frame.Error) -> Self {
-        try Self(opcode: .binary, mask: mask, payload: data.map(Byte.init(bitPattern:)))
+        try Self(opcode: .binary, mask: mask, payload: [Byte](bitPatterns: data))
     }
 }

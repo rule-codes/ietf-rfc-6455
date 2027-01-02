@@ -91,7 +91,7 @@ extension IETF.RFC.`6455`.Frame: Binary.Serializable {
 
 extension IETF.RFC.`6455`.Frame {
     public static func text(_ text: String, mask: IETF.RFC.`6455`.MaskingKey? = nil) throws(Error) -> Self {
-        try Self(opcode: .text, mask: mask, payload: text.utf8.map(Byte.init(bitPattern:)))
+        try Self(opcode: .text, mask: mask, payload: [Byte](utf8: text))
     }
 
     public static func binary(_ data: [Byte], mask: IETF.RFC.`6455`.MaskingKey? = nil) throws(Error) -> Self {
